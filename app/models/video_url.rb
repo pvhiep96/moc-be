@@ -24,7 +24,8 @@ class VideoUrl < ApplicationRecord
     return if url.blank?
 
     raw = url.to_s.strip
-    raw = Regexp.last_match(1).strip if raw =~ /src=["']([^"']+)["']/i
+    # Mã nhúng copy qua Telegram / Notes / Word thường bị đổi " thành “ ” → chấp nhận cả ngoặc kiểu chữ
+    raw = Regexp.last_match(1).strip if raw =~ /src\s*=\s*["'“”‘’]([^"'“”‘’]+)["'“”‘’]/i
 
     if (gdrive_match = raw.match(%r{drive\.google\.com/file/d/([a-zA-Z0-9_-]+)}))
       self.url = "https://drive.google.com/file/d/#{gdrive_match[1]}/preview"
@@ -38,6 +39,12 @@ class VideoUrl < ApplicationRecord
   def normalize_livid_url(raw)
     uri = URI.parse(raw)
     uri.scheme = 'https'
+    # Bỏ autoplay trong link lưu: website tự thêm autoplay khi người xem mở phim
+    # (để nguyên thì mọi phim Livid trên trang dự án tự phát cùng lúc)
+    if uri.query
+      params = URI.decode_www_form(uri.query).reject { |k, _| k.casecmp('autoplay').zero? }
+      uri.query = params.empty? ? nil : URI.encode_www_form(params)
+    end
     return uri.to_s if uri.path.start_with?('/embed/')
 
     segments = uri.path.gsub(%r{\A/+|/+\z}, '').split('/')

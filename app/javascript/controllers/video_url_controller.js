@@ -20,7 +20,8 @@ export default class extends Controller {
     }
 
     // Nếu người dùng dán nguyên mã nhúng <iframe src="..."> thì tự động trích xuất URL
-    const iframeMatch = url.match(/src=["']([^"']+)["']/i)
+    // Chấp nhận cả ngoặc kép kiểu chữ “ ” ‘ ’ (mã nhúng copy qua Telegram / Notes / Word)
+    const iframeMatch = url.match(/src\s*=\s*["'“”‘’]([^"'“”‘’]+)["'“”‘’]/i)
     if (iframeMatch && iframeMatch[1]) {
       url = iframeMatch[1].trim()
       this.inputTarget.value = url
@@ -93,6 +94,8 @@ export default class extends Controller {
       const parsed = new URL(url)
       if (!/^(www\.)?livid\.com$/i.test(parsed.hostname)) return null
       parsed.protocol = "https:"
+      // Website tự thêm autoplay khi người xem mở phim → không lưu autoplay trong link
+      parsed.searchParams.delete("autoplay")
       if (parsed.pathname.startsWith("/embed/")) return parsed.toString()
       const cleaned = parsed.pathname.replace(/^\/+|\/+$/g, "")
       if (!cleaned) return null
