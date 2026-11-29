@@ -25,6 +25,12 @@ module Moc2025Be
 
     # Nén gzip response JSON của API (nginx mặc định chỉ gzip text/html).
     # Không nén video/ảnh (đã nén sẵn, nén lại chỉ tốn CPU).
+    # Địa chỉ website công khai (moc-fe): link "Xem trên website" và khung xem trước của trang
+    # "Sửa giao diện website". Đặt FRONTEND_URL để ghi đè.
+    config.x.frontend_url = ENV.fetch('FRONTEND_URL') do
+      Rails.env.production? ? 'https://www.mocproductions.com' : 'http://localhost:3000'
+    end
+
     config.middleware.use Rack::Deflater,
                           if: lambda { |_env, _status, headers, _body|
                             headers['Content-Type'].to_s.include?('json')

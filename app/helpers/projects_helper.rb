@@ -27,7 +27,7 @@ module ProjectsHelper
   end
 
   def frontend_url(path = '/')
-    base = ENV.fetch('FRONTEND_URL', 'http://localhost:3000').sub(%r{/+\z}, '')
+    base = Rails.configuration.x.frontend_url.to_s.sub(%r{/+\z}, '')
     normalized_path = path.to_s.start_with?('/') ? path : "/#{path}"
     "#{base}#{normalized_path}"
   end

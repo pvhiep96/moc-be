@@ -65,7 +65,7 @@ class SiteEditorController < ApplicationController
   end
 
   def frontend_origin
-    uri = URI.parse(ENV.fetch('FRONTEND_URL', 'http://localhost:3000'))
+    uri = URI.parse(Rails.configuration.x.frontend_url.to_s)
     port = [80, 443].include?(uri.port) ? '' : ":#{uri.port}"
     "#{uri.scheme}://#{uri.host}#{port}"
   end
