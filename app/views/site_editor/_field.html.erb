@@ -97,6 +97,16 @@
                 <input class="form-check-input" type="checkbox" data-sub="<%= sub['key'] %>" data-sub-type="boolean">
                 <label class="form-check-label"><%= sub['label'] %></label>
               </div>
+            <% elsif sub['type'] == 'image' %>
+              <label class="form-label d-block"><%= sub['label'] %></label>
+              <div class="se-image-row">
+                <img class="se-image-thumb" alt="" data-role="sub-thumb">
+                <div class="flex-grow-1">
+                  <input type="text" class="form-control form-control-sm" data-sub="<%= sub['key'] %>" data-sub-type="image"
+                         placeholder="Dán link ảnh hoặc bấm Tải ảnh lên">
+                  <%= render 'upload_button', kind: 'image', multiple: false, label: 'Tải ảnh lên' %>
+                </div>
+              </div>
             <% elsif sub['type'] == 'lines' %>
               <label class="form-label d-block"><%= sub['label'] %></label>
               <textarea class="form-control form-control-sm" rows="4" data-sub="<%= sub['key'] %>" data-sub-type="lines"></textarea>
@@ -111,6 +121,17 @@
     <button type="button" class="btn btn-sm btn-outline-primary w-100" data-action="site-editor#addItem">
       <i class="fas fa-plus"></i> Thêm <%= (field['item_label'] || 'mục').downcase %>
     </button>
+    <% if field['item_fields'].any? { |s| s['type'] == 'image' } %>
+      <%# Mỗi ảnh tải lên = 1 mục mới %>
+      <%= render 'upload_button', kind: 'image', multiple: true, label: 'Tải nhiều ảnh lên (mỗi ảnh 1 khung)' %>
+    <% end %>
+    <% if field['autofill'] %>
+      <button type="button" class="btn btn-sm btn-outline-secondary w-100 mt-2" data-action="site-editor#autofillItems"
+              data-autofill="<%= field['autofill'] %>">
+        <i class="fas fa-wand-magic-sparkles"></i> Lấy các khung đang hiển thị (tự động từ dự án)
+      </button>
+    <% end %>
+    <% if field['max'] %><div class="form-text">Tối đa <%= field['max'] %> <%= (field['item_label'] || 'mục').downcase %>. Thứ tự trong danh sách = thứ tự hiện trên trang.</div><% end %>
   <% else %>
     <input id="<%= input_id %>" type="<%= field['type'] == 'email' ? 'email' : 'text' %>" class="form-control" data-role="input"
            <%= 'placeholder="https://…"'.html_safe if field['type'] == 'url' %>>

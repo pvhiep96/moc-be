@@ -44,8 +44,20 @@ pages:
         name: "3. Emotion, light, cinema (bàn ảnh 3D)"
         where: Khu vực ảnh/video của các dự án xếp thành bàn ảnh 3D, tiêu đề lớn ở giữa.
         fields:
-          - { key: orbit_images, label: Ảnh trên bàn ảnh 3D, where: "3 hàng ảnh trôi ngang phía sau tiêu đề “Emotion, light, cinema”", type: images, max: 20, empty_note: "Để trống = tự lấy ảnh/video của các dự án", default: [] }
-          - { key: orbit_reel_label, label: Nhãn nhỏ góc phải, where: "Dòng chữ nhỏ phía trên tiêu đề, bên phải bộ đếm 01 / 20", type: text, default: "35MM F/1.4 · ISO 400" }
+          - key: orbit_cards
+            label: Khung ảnh trên bàn ảnh 3D
+            where: "3 hàng khung ảnh trôi ngang phía sau tiêu đề. Mỗi khung = 1 ảnh + 1 dòng chữ nhỏ dưới ảnh. Thứ tự trong danh sách = thứ tự trên trang"
+            type: list
+            item_label: Khung
+            max: 20
+            autofill: orbit
+            item_fields:
+              - { key: image, label: Ảnh, type: image }
+              - { key: caption, label: "Chữ dưới ảnh (vd: tên cặp đôi)", type: text }
+            empty_note: "Để trống = tự lấy ảnh/video của các dự án. Bấm “Lấy các khung đang hiển thị” để bắt đầu sửa từ danh sách tự động"
+            default: []
+          - { key: orbit_left_label, label: Nhãn nhỏ góc trái, where: "Dòng chữ nhỏ phía trên tiêu đề, bên trái bộ đếm 01 / 20", type: text, default: "M.O.C Productions" }
+          - { key: orbit_reel_label, label: Nhãn nhỏ góc phải, where: "Dòng chữ nhỏ phía trên tiêu đề, bên phải bộ đếm 01 / 20", type: text, default: "8K · 8mm · 16mm" }
           - { key: orbit_title_line_1, label: Tiêu đề dòng 1, where: "Dòng trên của tiêu đề lớn", type: text, default: "Emotion, light, cinema:" }
           - { key: orbit_title_line_2, label: Tiêu đề dòng 2, where: "Dòng dưới của tiêu đề lớn", type: text, default: "The foundations of our work" }
       - id: marquee
@@ -53,6 +65,12 @@ pages:
         where: Màn chữ cực lớn từng ký tự trồi lên khi cuộn, nằm trước danh sách tác phẩm.
         fields:
           - { key: marquee_word_1, label: Chữ khổng lồ, where: "Chữ lớn ở giữa màn hình (nên ≤ 5 ký tự)", type: text, default: "Works" }
+          - { key: marquee_top_left, label: Dòng trên — trái, where: "Chữ nhỏ phía trên chữ khổng lồ, bên trái", type: text, default: "Chapter 02 — Selected Works" }
+          - { key: marquee_top_center, label: Dòng trên — giữa, where: "Chữ nhỏ phía trên chữ khổng lồ, ở giữa", type: text, default: "Pure Architectural Typography" }
+          - { key: marquee_top_right, label: Dòng trên — phải, where: "Chữ nhỏ phía trên chữ khổng lồ, bên phải", type: text, default: "M.O.C Studio" }
+          - { key: marquee_bottom_left, label: Dòng dưới — trái, where: "Chữ nhỏ phía dưới chữ khổng lồ, bên trái", type: text, default: "Fine-Art Cinema & Photography" }
+          - { key: marquee_bottom_center, label: Dòng dưới — giữa, where: "Chữ nhỏ phía dưới chữ khổng lồ, ở giữa", type: text, default: "Every Frame Authored" }
+          - { key: marquee_bottom_right, label: Dòng dưới — phải, where: "Chữ nhỏ phía dưới chữ khổng lồ, bên phải", type: text, default: "Continue ↓" }
       - id: selected_works
         name: "5. Selected Works (danh sách cặp đôi)"
         where: Thanh tiêu đề phía trên danh sách tác phẩm. Tên cặp đôi lấy từ mục Dự án.
@@ -60,6 +78,11 @@ pages:
           - { key: works_top_left_label, label: Nhãn trái, where: "Thanh tiêu đề — bên trái", type: text, default: "Selected Works" }
           - { key: works_top_quote, label: Câu trích dẫn giữa, where: "Thanh tiêu đề — ở giữa", type: textarea, default: "Every decision, every detail is a lever, each one working to make the story live forever" }
           - { key: works_top_right_label, label: Nhãn phải, where: "Thanh tiêu đề — bên phải", type: text, default: "Explore" }
+          - { key: works_stage_label, label: Nhãn góc trên ảnh lớn, where: "Chữ nhỏ góc trên bên trái của ảnh lớn (bên phải là bộ đếm Frame 01 / 04)", type: text, default: "Selected Works" }
+          - { key: works_story_label, label: Nhãn trên tên cặp đôi, where: "Chữ nhỏ ngay trên tên cặp đôi lớn, đi kèm số thứ tự (01 / 03)", type: text, default: "Story" }
+          - { key: works_list_label, label: Nhãn trên danh sách, where: "Chữ nhỏ phía trên danh sách cặp đôi bên phải, đi kèm số lượng (03)", type: text, default: "Select a Story" }
+          - { key: works_view_label, label: Nút xem dự án, where: "Nút cạnh các ảnh nhỏ bên dưới tên cặp đôi", type: text, default: "View Story ↗" }
+          - { key: works_explore_label, label: Nút trong danh sách, where: "Nút trên cặp đôi đang chọn trong danh sách bên phải", type: text, default: "Explore ↗" }
       - id: featured_works
         name: "6. Featured Works"
         where: Thanh tiêu đề phía dưới danh sách tác phẩm / trước phần trình chiếu dự án nổi bật.
@@ -67,6 +90,8 @@ pages:
           - { key: works_bottom_left_label, label: Nhãn trái, where: "Thanh tiêu đề dưới — bên trái", type: text, default: "Featured Works" }
           - { key: works_bottom_quote, label: Câu trích dẫn giữa, where: "Thanh tiêu đề dưới — ở giữa", type: textarea, default: "Films and photographs that reflect our heart, vision, and craft" }
           - { key: works_bottom_right_label, label: Nhãn phải, where: "Thanh tiêu đề dưới — bên phải", type: text, default: "Explore" }
+          - { key: featured_spread_label, label: Nhãn góc trên phần trình chiếu, where: "Chữ nhỏ góc trên bên trái phần trình chiếu dự án nổi bật (bên phải là Page 01 / 05)", type: text, default: "M.O.C Featured" }
+          - { key: featured_cta_label, label: Nút mở dự án, where: "Nút bên dưới đoạn mô tả ngắn trong phần trình chiếu", type: text, default: "View Story ↗" }
           - { key: featured_project_ids, label: Dự án trình chiếu nổi bật, where: "Phần lật trang ảnh toàn màn hình ngay sau thanh Featured Works (ảnh bìa của từng dự án)", type: projects, max: 5, empty_note: "Không chọn = tự lấy 5 dự án có nhiều phim nhất", default: [] }
       - id: footer
         name: "7. Chân trang liên hệ"

@@ -90,6 +90,10 @@ class SiteContent < ApplicationRecord
       when 'list'
         items = raw.is_a?(Hash) ? raw.values : Array(raw)
         items = items.map { |item| cast_item(definition, item) }.compact
+        if definition['max'] && items.size > definition['max']
+          raise ArgumentError, "tối đa #{definition['max']} #{(definition['item_label'] || 'mục').downcase}"
+        end
+
         items.presence
       when 'image'
         normalize_image_url(raw.to_s.strip).presence
@@ -162,6 +166,7 @@ class SiteContent < ApplicationRecord
                 when 'boolean' then ActiveModel::Type::Boolean.new.cast(raw) || false
                 when 'lines' then cast_content({ 'type' => 'lines' }, raw) || []
                 when 'url' then cast_content({ 'type' => 'url' }, raw) || ''
+                when 'image' then normalize_image_url(raw.to_s.strip).to_s
                 else raw.to_s.strip
                 end
         [sub['key'], value]

@@ -189,6 +189,10 @@ export default class extends Controller {
       case "select-project":
         this.showProject(Number(data.id))
         break
+      case "autofill":
+        // Danh sách tự động (vd: khung ảnh bàn ảnh 3D lấy từ dự án) để admin bắt đầu sửa từ đó
+        this.autofill = { ...(this.autofill || {}), [data.key]: Array.isArray(data.items) ? data.items : [] }
+        break
       case "missing":
         this.flashStatus("Vùng này không hiển thị ở màn hình hiện tại (có thể chỉ hiện ở kích thước màn hình khác, hoặc sau khi khách thao tác).", "is-error")
         break
@@ -268,6 +272,7 @@ export default class extends Controller {
           const subType = input.dataset.subType
           if (subType === "boolean") obj[input.dataset.sub] = input.checked
           else if (subType === "lines") obj[input.dataset.sub] = this.splitLines(input.value)
+          else if (subType === "image") obj[input.dataset.sub] = this.normalizeImage(input.value.trim())
           else obj[input.dataset.sub] = input.value.trim()
         })
         return obj
@@ -324,7 +329,34 @@ export default class extends Controller {
       else input.value = v ?? ""
     })
     el.querySelector("[data-role=items]").appendChild(node)
+    this.updateSubThumbs(node)
     return node
+  }
+
+  // Ảnh thu nhỏ cho trường ảnh nằm trong từng mục của danh sách
+  updateSubThumbs(scope) {
+    scope.querySelectorAll("[data-sub-type=image]").forEach((input) => {
+      const thumb = input.closest(".se-image-row")?.querySelector("[data-role=sub-thumb]")
+      if (!thumb) return
+      let src = this.normalizeImage(input.value.trim())
+      if (src.startsWith("/")) src = `${this.frontendOriginValue}${src}`
+      if (src) thumb.src = src
+      else thumb.removeAttribute("src")
+    })
+  }
+
+  // Nút "Lấy các khung đang hiển thị": website (trong khung xem trước) gửi sẵn danh sách tự động
+  autofillItems(event) {
+    const el = event.currentTarget.closest("[data-site-editor-target=field]")
+    const items = (this.autofill || {})[event.currentTarget.dataset.autofill]
+    if (!Array.isArray(items) || items.length === 0) {
+      this.flashStatus("Chưa lấy được danh sách tự động — hãy mở Trang chủ trong khung xem trước rồi thử lại.", "is-error")
+      return
+    }
+    if (this.getFieldValue(el).length > 0 && !confirm("Thay danh sách hiện tại bằng các khung đang hiển thị tự động?")) return
+    const max = Number(el.dataset.max || 0)
+    this.setFieldValue(el, max ? items.slice(0, max) : items)
+    this.fieldChanged(el)
   }
 
   addItem(event) {
@@ -407,6 +439,7 @@ export default class extends Controller {
   fieldChanged(el) {
     if (el.dataset.type === "image") this.updateThumb(el)
     if (el.dataset.type === "video") this.updateVideoPreview(el)
+    if (el.dataset.type === "list") this.updateSubThumbs(el)
     el.classList.remove("is-error")
     const err = el.querySelector("[data-role=error]")
     if (err) err.textContent = ""
@@ -549,10 +582,13 @@ export default class extends Controller {
     const upload = input.closest(".se-upload")
     const progress = upload.querySelector("[data-role=progress]")
 
-    if (el.dataset.type === "images") {
+    // Ô danh sách: nút tải trong 1 mục → điền ảnh cho mục đó; nút tải nhiều ở cuối → mỗi ảnh 1 mục mới
+    const listItem = el.dataset.type === "list" ? input.closest("[data-role=item]") : null
+    const addsItems = el.dataset.type === "images" || (el.dataset.type === "list" && !listItem)
+    if (addsItems) {
       const max = Number(el.dataset.max || 0)
       const room = max ? max - this.getFieldValue(el).length : files.length
-      if (room <= 0) { this.showUploadState(progress, `Đã đủ ${max} ảnh — bỏ bớt ảnh cũ trước.`, true); return }
+      if (room <= 0) { this.showUploadState(progress, `Đã đủ ${max} mục — bỏ bớt mục cũ trước.`, true); return }
       files.splice(room)
     }
 
@@ -565,6 +601,14 @@ export default class extends Controller {
         if (el.dataset.type === "images") {
           this.appendImage(el, result.url)
           this.renumberGallery(el)
+        } else if (el.dataset.type === "list") {
+          if (listItem) {
+            listItem.querySelector("[data-sub-type=image]").value = result.url
+          } else {
+            const sub = el.querySelector("template[data-role=item-template]").content.querySelector("[data-sub-type=image]")
+            this.appendItem(el, { [sub.dataset.sub]: result.url })
+            this.renumber(el)
+          }
         } else {
           el.querySelector("[data-role=input]").value = result.url
         }
