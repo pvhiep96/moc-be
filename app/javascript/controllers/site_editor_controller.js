@@ -192,6 +192,7 @@ export default class extends Controller {
       case "autofill":
         // Danh sách tự động (vd: khung ảnh bàn ảnh 3D lấy từ dự án) để admin bắt đầu sửa từ đó
         this.autofill = { ...(this.autofill || {}), [data.key]: Array.isArray(data.items) ? data.items : [] }
+        this.applyAutofillAll()
         break
       case "missing":
         this.flashStatus("Vùng này không hiển thị ở màn hình hiện tại (có thể chỉ hiện ở kích thước màn hình khác, hoặc sau khi khách thao tác).", "is-error")
@@ -345,17 +346,43 @@ export default class extends Controller {
     })
   }
 
-  // Nút "Lấy các khung đang hiển thị": website (trong khung xem trước) gửi sẵn danh sách tự động
+  // --- Danh sách tự động (vd: khung ảnh bàn ảnh 3D) ---
+  // Website trong khung xem trước gửi danh sách đang hiển thị (tự lấy từ dự án). Khi ô chưa có danh sách
+  // riêng, hiện sẵn danh sách đó để sửa luôn. Trạng thái "autofilled" = chưa sửa gì: không tính là thay đổi
+  // chưa lưu và website vẫn tự lấy từ dự án; sửa bất kỳ chỗ nào trong ô → thành danh sách riêng, Lưu như thường.
+  autofillItemsFor(key) {
+    const items = (this.autofill || {})[key]
+    if (!Array.isArray(items) || items.length === 0) return null
+    const el = this.fieldTargets.find((f) => f.dataset.key === key)
+    const max = Number(el?.dataset.max || 0)
+    return max ? items.slice(0, max) : items
+  }
+
+  applyAutofill(el) {
+    if (!el.querySelector("[data-role=autofill-btn]")) return
+    const items = this.autofillItemsFor(el.dataset.key)
+    const pristine = el.dataset.autofilled === "1"
+    if (!items || (!pristine && this.getFieldValue(el).length > 0)) return
+    this.setFieldValue(el, items)
+    el.dataset.autofilled = "1"
+    el.querySelector("[data-role=autofill-note]")?.classList.remove("se-hidden")
+  }
+
+  applyAutofillAll() {
+    this.fieldTargets.forEach((el) => this.applyAutofill(el))
+  }
+
+  // Nút "Lấy lại các khung tự động từ dự án" (khi đã có danh sách riêng)
   autofillItems(event) {
     const el = event.currentTarget.closest("[data-site-editor-target=field]")
-    const items = (this.autofill || {})[event.currentTarget.dataset.autofill]
-    if (!Array.isArray(items) || items.length === 0) {
+    const items = this.autofillItemsFor(el.dataset.key)
+    if (!items) {
       this.flashStatus("Chưa lấy được danh sách tự động — hãy mở Trang chủ trong khung xem trước rồi thử lại.", "is-error")
       return
     }
-    if (this.getFieldValue(el).length > 0 && !confirm("Thay danh sách hiện tại bằng các khung đang hiển thị tự động?")) return
-    const max = Number(el.dataset.max || 0)
-    this.setFieldValue(el, max ? items.slice(0, max) : items)
+    if (el.dataset.autofilled !== "1" && this.getFieldValue(el).length > 0 &&
+        !confirm("Thay danh sách hiện tại bằng các khung tự động từ dự án?")) return
+    this.setFieldValue(el, items)
     this.fieldChanged(el)
   }
 
@@ -417,6 +444,8 @@ export default class extends Controller {
   collectAll() {
     const values = {}
     this.fieldTargets.forEach((el) => {
+      // Danh sách tự động chưa sửa → coi như ô trống (website vẫn tự lấy từ dự án)
+      if (el.dataset.autofilled === "1") { values[el.dataset.key] = this.defaults[el.dataset.key]; return }
       let v = this.getFieldValue(el)
       if (el.dataset.type === "image") v = this.normalizeImage(v.trim())
       if (el.dataset.type === "video") v = v.trim()
@@ -431,12 +460,18 @@ export default class extends Controller {
     const el = event.currentTarget.closest("[data-site-editor-target=field]")
     this.setFieldValue(el, this.defaults[el.dataset.key])
     this.fieldChanged(el)
+    this.applyAutofill(el)
   }
 
   // ===================================================================
   // Thay đổi, xem trước, lưu
   // ===================================================================
   fieldChanged(el) {
+    // Người dùng sửa danh sách tự động → từ giờ là danh sách riêng (sẽ được lưu)
+    if (el.dataset.autofilled === "1") {
+      delete el.dataset.autofilled
+      el.querySelector("[data-role=autofill-note]")?.classList.add("se-hidden")
+    }
     if (el.dataset.type === "image") this.updateThumb(el)
     if (el.dataset.type === "video") this.updateVideoPreview(el)
     if (el.dataset.type === "list") this.updateSubThumbs(el)
@@ -473,7 +508,11 @@ export default class extends Controller {
 
   discard() {
     if (!confirm(`Bỏ ${this.dirtyCount} thay đổi chưa lưu?`)) return
-    this.fieldTargets.forEach((el) => this.setFieldValue(el, this.saved[el.dataset.key]))
+    this.fieldTargets.forEach((el) => {
+      delete el.dataset.autofilled
+      this.setFieldValue(el, this.saved[el.dataset.key])
+    })
+    this.applyAutofillAll()
     this.refreshDirtyState()
     this.post({ type: "values", values: this.collectAll() })
   }
@@ -499,10 +538,12 @@ export default class extends Controller {
       this.lastSavedAt = data.saved_at
       // Đồng bộ ô nhập với giá trị đã chuẩn hoá phía máy chủ (vd: link Drive → link ảnh)
       this.fieldTargets.forEach((el) => {
+        if (el.dataset.autofilled === "1") return // danh sách tự động chưa sửa: giữ nguyên trên màn hình
         if (!same(this.getFieldValue(el), this.saved[el.dataset.key])) {
           this.setFieldValue(el, this.saved[el.dataset.key])
         }
       })
+      this.applyAutofillAll()
       this.saving = false
       this.refreshDirtyState()
       this.flashStatus(`✓ Đã lưu lúc ${data.saved_at} — website đã cập nhật`, "is-ok")

@@ -50,11 +50,11 @@ pages:
             type: list
             item_label: Khung
             max: 20
-            autofill: orbit
+            autofill: true
             item_fields:
               - { key: image, label: Ảnh, type: image }
               - { key: caption, label: "Chữ dưới ảnh (vd: tên cặp đôi)", type: text }
-            empty_note: "Để trống = tự lấy ảnh/video của các dự án. Bấm “Lấy các khung đang hiển thị” để bắt đầu sửa từ danh sách tự động"
+            empty_note: "Chưa lưu danh sách riêng = website tự lấy ảnh/video của các dự án (các khung đó được hiện sẵn ở trên để sửa)"
             default: []
           - { key: orbit_left_label, label: Nhãn nhỏ góc trái, where: "Dòng chữ nhỏ phía trên tiêu đề, bên trái bộ đếm 01 / 20", type: text, default: "M.O.C Productions" }
           - { key: orbit_reel_label, label: Nhãn nhỏ góc phải, where: "Dòng chữ nhỏ phía trên tiêu đề, bên phải bộ đếm 01 / 20", type: text, default: "8K · 8mm · 16mm" }

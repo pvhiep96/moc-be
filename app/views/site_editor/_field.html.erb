@@ -79,6 +79,12 @@
       <label class="form-check-label small" for="<%= input_id %>">Bật</label>
     </div>
   <% when 'list' %>
+    <% if field['autofill'] %>
+      <div class="se-empty-note se-hidden" data-role="autofill-note">
+        <i class="fas fa-circle-info"></i> Đây là các khung đang hiển thị trên website (tự lấy từ dự án).
+        Sửa chữ, đổi ảnh hoặc sắp xếp lại rồi bấm <b>Lưu thay đổi</b> để giữ danh sách của bạn.
+      </div>
+    <% end %>
     <div data-role="items"></div>
     <template data-role="item-template">
       <div class="se-list-item" data-role="item">
@@ -126,9 +132,8 @@
       <%= render 'upload_button', kind: 'image', multiple: true, label: 'Tải nhiều ảnh lên (mỗi ảnh 1 khung)' %>
     <% end %>
     <% if field['autofill'] %>
-      <button type="button" class="btn btn-sm btn-outline-secondary w-100 mt-2" data-action="site-editor#autofillItems"
-              data-autofill="<%= field['autofill'] %>">
-        <i class="fas fa-wand-magic-sparkles"></i> Lấy các khung đang hiển thị (tự động từ dự án)
+      <button type="button" class="btn btn-sm btn-outline-secondary w-100 mt-2" data-action="site-editor#autofillItems" data-role="autofill-btn">
+        <i class="fas fa-wand-magic-sparkles"></i> Lấy lại các khung tự động từ dự án
       </button>
     <% end %>
     <% if field['max'] %><div class="form-text">Tối đa <%= field['max'] %> <%= (field['item_label'] || 'mục').downcase %>. Thứ tự trong danh sách = thứ tự hiện trên trang.</div><% end %>
