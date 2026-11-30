@@ -2,17 +2,12 @@ class Inquiry < ApplicationRecord
   validates :full_name, :email, :message, presence: true
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }
 
-  after_create :send_notification_email
-  after_create_commit :send_thank_you_email
+  after_create_commit :notify_telegram
 
   private
 
-  def send_notification_email
-    InquiryMailer.new_inquiry_email(self).deliver_now
-  end
-
-  def send_thank_you_email
-    InquiryMailer.thank_you(self).deliver_now
+  def notify_telegram
+    InquiryTelegramNotificationJob.perform_later(id)
   end
 end
 
