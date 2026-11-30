@@ -19,7 +19,8 @@ services:
       dockerfile: docker/Dockerfile.dev
     command: sh /docker-entrypoint.sh
     ports:
-      - "${APP_PORT}:${APP_PORT}"
+      # Chỉ mở cho chính server; bên ngoài đi qua nginx + Cloudflare
+      - "127.0.0.1:${APP_PORT}:${APP_PORT}"
     env_file:
       - .env
     # environment:
